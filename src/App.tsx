@@ -2,18 +2,21 @@ import { useState } from 'react';
 import { PromptInput } from './components/PromptInput';
 import { DashboardRenderer } from './components/DashboardRenderer';
 import { generateDashboardConfig, type DashboardConfig } from './services/aiGenerator';
-import { Loader2 } from 'lucide-react';
+import { Loader2, LayoutDashboard, Code } from 'lucide-react';
+import { CodeViewer } from './components/CodeViewer';
 import './index.css';
 
 function App() {
   const [config, setConfig] = useState<DashboardConfig | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState<'dashboard' | 'code'>('dashboard');
 
   const handleGenerate = async (prompt: string) => {
     setIsLoading(true);
     setError(null);
     setConfig(null);
+    setViewMode('dashboard');
     
     try {
       const generatedConfig = await generateDashboardConfig(prompt);
@@ -58,8 +61,39 @@ function App() {
         )}
 
         {config && !isLoading && (
-          <div className="animate-fade-in" style={{ animationDelay: '0.1s' }}>
-            <DashboardRenderer config={config} />
+          <div className="animate-fade-in" style={{ animationDelay: '0.1s', display: 'flex', flexDirection: 'column', gap: '24px' }}>
+            <div style={{ display: 'flex', justifyContent: 'center', gap: '12px' }}>
+              <button
+                onClick={() => setViewMode('dashboard')}
+                style={{
+                  display: 'flex', alignItems: 'center', gap: '8px',
+                  padding: '10px 20px', borderRadius: '8px', border: '1px solid var(--panel-border)',
+                  background: viewMode === 'dashboard' ? 'rgba(139, 92, 246, 0.15)' : 'transparent',
+                  color: viewMode === 'dashboard' ? 'var(--accent-primary)' : 'var(--text-secondary)',
+                  cursor: 'pointer', fontWeight: 500, transition: 'all 0.2s', backdropFilter: 'blur(10px)'
+                }}
+              >
+                <LayoutDashboard size={18} /> View Dashboard
+              </button>
+              <button
+                onClick={() => setViewMode('code')}
+                style={{
+                  display: 'flex', alignItems: 'center', gap: '8px',
+                  padding: '10px 20px', borderRadius: '8px', border: '1px solid var(--panel-border)',
+                  background: viewMode === 'code' ? 'rgba(139, 92, 246, 0.15)' : 'transparent',
+                  color: viewMode === 'code' ? 'var(--accent-primary)' : 'var(--text-secondary)',
+                  cursor: 'pointer', fontWeight: 500, transition: 'all 0.2s', backdropFilter: 'blur(10px)'
+                }}
+              >
+                <Code size={18} /> View Code & Download
+              </button>
+            </div>
+            
+            {viewMode === 'dashboard' ? (
+              <DashboardRenderer config={config} />
+            ) : (
+              <CodeViewer config={config} />
+            )}
           </div>
         )}
       </main>
